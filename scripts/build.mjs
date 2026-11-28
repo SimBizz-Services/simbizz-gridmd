@@ -7,7 +7,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
-for (const entry of ["index.html", "favicon.svg", "src", "docs", "examples", "LICENSE", "NOTICE", "README.md", "CHANGELOG.md", ".nojekyll"]) {
+for (const entry of ["index.html", "favicon.svg", "src", "docs", "examples", "LICENSE", "NOTICE", "README.md", "CHANGELOG.md", "OWNERSHIP.md", ".nojekyll"]) {
   await cp(path.join(root, entry), path.join(dist, entry), { recursive: true });
 }
 console.log(`SimBizz GridMD build created at ${dist}`);
