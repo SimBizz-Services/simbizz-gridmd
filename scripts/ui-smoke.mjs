@@ -1,3 +1,4 @@
+// QA trigger: capture rendered desktop/mobile behavior in Chromium.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
