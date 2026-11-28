@@ -5,7 +5,10 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/ui-smoke.yml"
-      - "scripts/ui-smoke.mjs"
+      - "index.html"
+      - "src/**"
+      - "scripts/**"
+      - "package.json"
 
 permissions:
   contents: read
