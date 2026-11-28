@@ -18,6 +18,27 @@ try {
   await page.locator('input[data-row="1"][data-column="3"]').click();
   assert.equal(await page.locator("#formula-input").inputValue(), "=B2-C2", "formula bar should show the selected cell formula");
 
+  await page.locator("#formula-input").fill("=B2-C2-10");
+  await page.locator("#formula-input").press("Enter");
+  assert.equal(await page.locator('input[data-row="1"][data-column="3"]').inputValue(), "-10", "editing a formula should recalculate its result");
+  await page.getByRole("button", { name: /Undo/ }).click();
+  assert.equal(await page.locator('input[data-row="1"][data-column="3"]').inputValue(), "0", "undo should restore the previous formula result");
+
+  await page.getByRole("button", { name: /Row/ }).click();
+  assert.equal(await page.locator("#spreadsheet tbody tr").count(), 7, "adding a row should increase the row count");
+  await page.getByRole("button", { name: /Undo/ }).click();
+  assert.equal(await page.locator("#spreadsheet tbody tr").count(), 6, "undo should remove the added row");
+
+  await page.getByRole("button", { name: /Column/ }).click();
+  assert.match(await page.locator("#grid-status").innerText(), /5 columns/, "adding a column should increase the column count");
+  await page.getByRole("button", { name: /Undo/ }).click();
+  assert.match(await page.locator("#grid-status").innerText(), /4 columns/, "undo should remove the added column");
+
+  await page.getByRole("button", { name: "Add worksheet" }).click();
+  assert.equal(await page.locator("#sheet-tabs .sheet-tab").count(), 3, "adding a worksheet should create a tab");
+  await page.getByRole("button", { name: /Undo/ }).click();
+  assert.equal(await page.locator("#sheet-tabs .sheet-tab").count(), 2, "undo should remove the added worksheet");
+
   await page.getByRole("tab", { name: /Source/ }).click();
   assert.equal(await page.locator("#source-panel").isVisible(), true, "Source view should be visible");
   assert.equal(await page.locator("#grid-panel").isVisible(), false, "Grid should be hidden in Source view");
@@ -41,6 +62,7 @@ try {
   const gridmdDownload = await gridmdDownloadPromise;
   assert.match(gridmdDownload.suggestedFilename(), /\.gridmd$/i, "GridMD save should download a .gridmd file");
 
+  await page.getByRole("tab", { name: /Grid/ }).click();
   await mkdir("artifacts", { recursive: true });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.screenshot({ path: "artifacts/desktop.png", fullPage: true });
