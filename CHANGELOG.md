@@ -1,0 +1,15 @@
+# Changelog
+
+## 0.1.0 — Initial preview
+
+- Introduced the GridMD 0.1 draft specification.
+- Added a Markdown-table workbook parser and canonical serializer.
+- Added multi-sheet parsing and editing.
+- Added a safe formula parser and evaluator with references, ranges and starter functions.
+- Added a local-first browser editor with Grid, Source and Split views.
+- Added local `.gridmd` open/save and CSV import/export.
+- Added Budget, Inventory and Sales example workbooks.
+- Added automated tests and a GitHub Pages deployment workflow.
+- Released under Apache License 2.0 with SimBizz copyright and trademark notices.
+
+This preview does not yet provide full Excel compatibility, XLSX import/export, full formatting support, charts, persistent autosave or collaboration.
