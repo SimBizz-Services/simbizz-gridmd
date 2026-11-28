@@ -14,6 +14,8 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
       - name: Check whether the release already exists
         id: check
         env:
