@@ -36,8 +36,10 @@ try {
 
   await page.getByRole("button", { name: "Add worksheet" }).click();
   assert.equal(await page.locator("#sheet-tabs .sheet-tab").count(), 3, "adding a worksheet should create a tab");
+  assert.equal(await page.locator("#sheet-tabs .sheet-tab.active").innerText(), "Sheet1", "new worksheet should become active");
   await page.getByRole("button", { name: /Undo/ }).click();
   assert.equal(await page.locator("#sheet-tabs .sheet-tab").count(), 2, "undo should remove the added worksheet");
+  assert.equal(await page.locator("#sheet-tabs .sheet-tab.active").innerText(), "Budget", "undo should restore the previously active worksheet");
 
   await page.getByRole("tab", { name: /Source/ }).click();
   assert.equal(await page.locator("#source-panel").isVisible(), true, "Source view should be visible");
