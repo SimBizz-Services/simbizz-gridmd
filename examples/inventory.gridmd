@@ -1,0 +1,13 @@
+---
+gridmd: "0.1"
+title: "Inventory Register"
+---
+
+@sheet "Inventory"
+
+| SKU | Product | Quantity | Unit Cost | Stock Value |
+|:---|:---|---:|---:|---:|
+| "000125" | Notebook | 120 | 1.75 | =C2*D2 |
+| "000126" | Pen pack | 80 | 2.40 | =C3*D3 |
+| "000127" | Desk lamp | 15 | 18.90 | =C4*D4 |
+| Total | | =SUM(C2:C4) | | =SUM(E2:E4) |

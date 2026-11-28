@@ -1,0 +1,16 @@
+---
+gridmd: "0.1"
+title: "Monthly Budget"
+author: "SimBizz"
+locale: "en-US"
+---
+
+@sheet "Budget"
+
+| Category | Planned | Actual | Variance |
+|:---|---:|---:|---:|
+| Rent | 1200 | 1200 | =B2-C2 |
+| Groceries | 500 | 450 | =B3-C3 |
+| Transport | 200 | 250 | =B4-C4 |
+| Utilities | 150 | 130 | =B5-C5 |
+| Total | =SUM(B2:B5) | =SUM(C2:C5) | =B6-C6 |
