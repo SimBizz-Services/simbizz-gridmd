@@ -1,0 +1,46 @@
+name: SimBizz GridMD browser smoke test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/ui-smoke.yml"
+      - "scripts/ui-smoke.mjs"
+
+permissions:
+  contents: read
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser test dependency
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Build application
+        run: npm run build
+      - name: Start local application
+        run: |
+          node scripts/serve.mjs > /tmp/simbizz-gridmd.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/simbizz-gridmd.log
+          exit 1
+      - name: Run browser smoke tests
+        run: node scripts/ui-smoke.mjs
+      - name: Upload browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simbizz-gridmd-ui-smoke
+          path: artifacts/
+          if-no-files-found: ignore
