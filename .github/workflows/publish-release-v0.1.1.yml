@@ -1,0 +1,66 @@
+name: Publish SimBizz GridMD v0.1.1
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-release-v0.1.1.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check whether the release already exists
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v0.1.1 >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release v0.1.1 already exists; nothing to publish."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish release
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > release-notes.md <<'NOTES'
+          ## SimBizz GridMD v0.1.1 — Early Preview
+
+          This is the first official GitHub release of **SimBizz GridMD**, a local-first spreadsheet application built around GridMD, a human-readable, text-based spreadsheet format.
+
+          ### Features
+          - Visual spreadsheet grid editor.
+          - GridMD source editor with Grid, Source and Split views.
+          - Multiple worksheets.
+          - Basic formulas, functions, ranges and cross-sheet references.
+          - Local `.gridmd` file opening and saving.
+          - CSV import and export.
+          - Sample Budget, Inventory and Sales workbooks.
+          - GridMD language specification and documentation.
+
+          ### Build and testing
+          - 12 automated tests passed in the release build.
+          - Static application build completed successfully.
+          - No runtime dependencies.
+
+          ### Known limitations
+          This is an early preview. XLSX import/export, PDF export, charts, advanced formatting, autosave and collaboration are planned for future releases.
+
+          ### Ownership and licence
+          Copyright © 2026 SimBizz.
+
+          Distributed under the Apache License 2.0. See the repository's LICENSE, NOTICE and OWNERSHIP.md files for details.
+          NOTES
+
+          gh release create v0.1.1 \
+            --target "$GITHUB_SHA" \
+            --title "SimBizz GridMD v0.1.1" \
+            --notes-file release-notes.md
