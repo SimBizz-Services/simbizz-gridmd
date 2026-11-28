@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101827" />
+  <meta name="description" content="GridMD Studio — a human-readable spreadsheet language and local-first spreadsheet editor." />
+  <title>GridMD Studio</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="GridMD Studio home">
+        <span class="brand-mark">G</span>
+        <span><strong>GridMD</strong><small>STUDIO</small></span>
+      </a>
+      <div class="document-title"><span class="status-dot"></span><span id="document-name">Untitled workbook</span><span class="saved-state" id="saved-state">Local workspace</span></div>
+      <div class="top-actions">
+        <button class="button button-quiet" id="new-button" title="Create a new workbook">New</button>
+        <button class="button button-quiet" id="open-button" title="Open a GridMD or CSV file">Open</button>
+        <button class="button button-primary" id="save-button" title="Download the GridMD source file">Save .gridmd</button>
+        <input id="file-input" type="file" accept=".gridmd,.md,.txt,.csv,text/plain,text/csv" hidden />
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="welcome-strip">
+        <div>
+          <p class="eyebrow">TEXT-FIRST SPREADSHEETS</p>
+          <h1>Spreadsheets, in a language you can read.</h1>
+          <p class="welcome-copy">Edit cells in the grid or work directly with the GridMD source. Your workbook is processed in the browser. Save or export it to keep a copy.</p>
+        </div>
+        <div class="welcome-actions">
+          <button class="button button-outline" id="load-example-button">Load example</button>
+          <a class="text-link" href="./docs/SPECIFICATION.md" target="_blank" rel="noreferrer">Language specification ↗</a>
+        </div>
+      </section>
+
+      <section class="toolbar" aria-label="Workbook tools">
+        <div class="toolbar-group">
+          <button class="tool-button" id="undo-button" title="Undo" disabled>↶ <span>Undo</span></button>
+          <button class="tool-button" id="redo-button" title="Redo" disabled>↷ <span>Redo</span></button>
+          <span class="toolbar-divider"></span>
+          <button class="tool-button" id="add-row-button" title="Add a row">＋ <span>Row</span></button>
+          <button class="tool-button" id="add-column-button" title="Add a column">＋ <span>Column</span></button>
+        </div>
+        <div class="view-switch" role="tablist" aria-label="Editor view">
+          <button class="view-tab active" data-view="grid" role="tab" aria-selected="true">▦ Grid</button>
+          <button class="view-tab" data-view="source" role="tab" aria-selected="false">⌘ Source</button>
+          <button class="view-tab" data-view="split" role="tab" aria-selected="false">◫ Split</button>
+        </div>
+        <div class="toolbar-group toolbar-right">
+          <button class="tool-button" id="export-csv-button" title="Export the active sheet as CSV">⇩ <span>CSV</span></button>
+          <button class="tool-button" id="help-button" title="About GridMD">? <span>Help</span></button>
+        </div>
+      </section>
+
+      <section class="editor-layout" id="editor-layout">
+        <div class="grid-panel panel" id="grid-panel">
+          <div class="formula-bar">
+            <div class="name-box" id="selected-cell">A1</div>
+            <span class="fx-label">fx</span>
+            <input id="formula-input" class="formula-input" aria-label="Cell value or formula" placeholder="Select a cell or enter a value/formula" />
+          </div>
+          <div class="grid-scroll" id="grid-scroll">
+            <table class="spreadsheet" id="spreadsheet" aria-label="Spreadsheet grid"></table>
+          </div>
+          <div class="sheet-footer">
+            <div class="sheet-tabs" id="sheet-tabs"></div>
+            <button class="add-sheet-button" id="add-sheet-button" title="Add worksheet">＋</button>
+            <span class="grid-status" id="grid-status">Ready</span>
+          </div>
+        </div>
+
+        <div class="source-panel panel" id="source-panel">
+          <div class="panel-heading">
+            <div><strong>GridMD source</strong><span>Native workbook representation</span></div>
+            <button class="mini-button" id="apply-source-button">Apply source</button>
+          </div>
+          <textarea id="source-editor" spellcheck="false" aria-label="GridMD source editor"></textarea>
+          <div class="source-footer"><span id="source-message">Changes are applied when you select Apply source.</span><span>.gridmd · UTF-8</span></div>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        <span>GridMD <span id="app-version">0.1.0</span> · Local-first workbook editor</span>
+        <span>Developed by <a href="https://infioffice.com" target="_blank" rel="noreferrer">SimBizz</a></span>
+      </footer>
+    </main>
+  </div>
+
+  <dialog id="help-dialog" class="help-dialog">
+    <div class="dialog-heading"><div><p class="eyebrow">ABOUT THE PROJECT</p><h2>GridMD Studio</h2></div><button class="close-dialog" id="close-help-button" aria-label="Close">×</button></div>
+    <p>GridMD is a human-readable spreadsheet language with a local-first visual editor. The project is maintained by SimBizz and released under the Apache License 2.0.</p>
+    <h3>Quick syntax</h3>
+    <pre><code>@sheet "Budget"
+
+| Item | Qty | Rate | Total |
+|------|----:|-----:|------:|
+| Pens | 3 | 2.50 | =B2*C2 |
+
+@freeze rows=1 cols=0</code></pre>
+    <p class="dialog-note">This is an early preview. It currently supports basic tables, common formulas and local GridMD/CSV workflows. It is not yet a full Excel replacement.</p>
+    <div class="dialog-actions"><a class="button button-outline" href="./docs/SPECIFICATION.md" target="_blank" rel="noreferrer">Read specification</a><button class="button button-primary" id="done-help-button">Done</button></div>
+  </dialog>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
