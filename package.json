@@ -1,0 +1,17 @@
+{
+  "name": "gridmd-studio",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "A human-readable spreadsheet format and local-first spreadsheet editor.",
+  "license": "Apache-2.0",
+  "author": "SimBizz",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "start": "npm run build && node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
