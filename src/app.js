@@ -51,8 +51,16 @@ let isApplyingSource = false;
 
 function activeSheet() { return workbook.sheets[activeSheetIndex] ?? workbook.sheets[0]; }
 function snapshot() { return serializeGridMD(workbook); }
+function historySnapshot() {
+  return JSON.stringify({
+    gridmd: snapshot(),
+    activeSheetIndex,
+    selected: { row: selected.row, column: selected.column }
+  });
+}
+
 function markHistory() {
-  const value = snapshot();
+  const value = historySnapshot();
   if (history[historyIndex] === value) return;
   history = history.slice(0, historyIndex + 1);
   history.push(value);
@@ -65,9 +73,13 @@ function updateHistoryButtons() {
   $("#redo-button").disabled = historyIndex < 0 || historyIndex >= history.length - 1;
 }
 function restoreSnapshot(value) {
-  workbook = calculateWorkbook(parseGridMD(value));
-  activeSheetIndex = Math.min(activeSheetIndex, workbook.sheets.length - 1);
-  selected = { row: 0, column: 0 };
+  const state = JSON.parse(value);
+  workbook = calculateWorkbook(parseGridMD(state.gridmd));
+  activeSheetIndex = Math.max(0, Math.min(Number(state.activeSheetIndex) || 0, workbook.sheets.length - 1));
+  selected = state.selected && Number.isInteger(state.selected.row) && Number.isInteger(state.selected.column)
+    ? { row: state.selected.row, column: state.selected.column }
+    : { row: 0, column: 0 };
+  ensureSelection();
   renderAll();
 }
 function setDirty(message = "Unsaved changes") {
