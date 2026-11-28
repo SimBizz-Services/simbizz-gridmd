@@ -1,11 +1,21 @@
-GridMD and GridMD Studio
+SimBizz GridMD
+GridMD spreadsheet format and reference implementation
 Copyright 2026 SimBizz
 
-GridMD is an independent open-source spreadsheet language and reference
-application maintained by SimBizz.
+SimBizz GridMD is the official SimBizz spreadsheet application. GridMD is the
+human-readable spreadsheet format implemented by this application.
 
-The GridMD name and SimBizz name and marks are not licensed for use as
-trademarks by the Apache License. See LICENSE, including Section 6.
+The original software, documentation, design, and other project materials
+created for this official repository are owned by SimBizz, subject to the
+Apache License, Version 2.0 and any applicable third-party notices.
 
-Project website: https://infioffice.com
-Repository: https://github.com/SimBizz-Services/gridmd
+The names and marks "SimBizz", "SimBizz GridMD", and associated logos are
+trademarks or brand identifiers of SimBizz. The Apache License does not grant
+permission to use those marks as product names, logos, or to imply official
+endorsement. See Section 6 of LICENSE.
+
+Official repository:
+https://github.com/SimBizz-Services/simbizz-gridmd
+
+Project website:
+https://infioffice.com

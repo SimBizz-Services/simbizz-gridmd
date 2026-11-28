@@ -20,4 +20,4 @@ createServer((request, response) => {
   if (!existsSync(target)) { response.writeHead(404); response.end("Not Found"); return; }
   response.writeHead(200, { "Content-Type": types[path.extname(target)] ?? "application/octet-stream", "X-Content-Type-Options": "nosniff" });
   createReadStream(target).pipe(response);
-}).listen(port, () => console.log(`GridMD Studio: http://localhost:${port}`));
+}).listen(port, () => console.log(`SimBizz GridMD: http://localhost:${port}`));

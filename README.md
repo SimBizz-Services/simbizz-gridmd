@@ -1,16 +1,22 @@
-# GridMD Studio
+# SimBizz GridMD
 
-**GridMD Studio** is a local-first spreadsheet editor built around GridMD, a human-readable, text-based spreadsheet format.
+**SimBizz GridMD** is SimBizz's local-first spreadsheet application built around **GridMD**, a human-readable, text-based spreadsheet format.
 
-> Copyright © 2026 SimBizz. All rights reserved, except as expressly provided under the Apache License, Version 2.0.
+> Copyright © 2026 SimBizz. The original software, documentation, and project assets in this official repository are owned by SimBizz and distributed under the Apache License, Version 2.0.
 
-## What is GridMD?
+## Product identity
 
-GridMD makes spreadsheets understandable as text while retaining spreadsheet concepts such as worksheets, typed values, formulas, and cell references. The project contains both the language implementation and a browser-based reference editor.
+- **Product:** SimBizz GridMD
+- **Spreadsheet format:** GridMD
+- **Native file extension:** `.gridmd`
+- **Official repository:** [SimBizz-Services/simbizz-gridmd](https://github.com/SimBizz-Services/simbizz-gridmd)
+- **Maintainer and upstream rights holder:** SimBizz
+
+GridMD makes spreadsheet data understandable as text while retaining worksheets, typed values, formulas, and cell references. This repository contains the GridMD language implementation and the official SimBizz GridMD browser editor.
 
 ## Current release
 
-**GridMD Studio v0.1.0** is an early working release.
+**SimBizz GridMD v0.1.1** is an early preview.
 
 - Visual grid editor and GridMD source editor
 - Grid, source, and split views
@@ -48,25 +54,23 @@ npm run build
 
 - `src/core/parser.js` — GridMD parser and serializer
 - `src/core/formula.js` — formula parsing and evaluation
-- `src/app.js` — browser application
+- `src/app.js` — SimBizz GridMD browser application
 - `docs/SPECIFICATION.md` — GridMD language specification
 - `examples/` — example workbooks
 - `tests/` — automated tests
 
 ## GitHub Pages
 
-The repository includes a GitHub Actions workflow that runs the tests, builds the static site, and deploys the contents of `dist/` to GitHub Pages on pushes to `main`.
+The repository includes a GitHub Actions workflow that runs the tests, builds the static application, and deploys the contents of `dist/` to GitHub Pages on pushes to `main`.
 
-After enabling GitHub Pages with **GitHub Actions** as the build and deployment source in repository Settings → Pages, the workflow will publish the app.
+Enable GitHub Pages in repository Settings → Pages and select **GitHub Actions** as the build and deployment source.
 
-## License and ownership
+## Ownership, licence, and brand
 
-The source code is licensed under the **Apache License, Version 2.0**. See [LICENSE](LICENSE).
+The official repository is maintained by **SimBizz-Services**. Copyright in the original SimBizz-authored application code, language implementation, documentation, visual identity, and project assets remains with **SimBizz**.
 
-Copyright in original SimBizz-authored project materials remains with **SimBizz**. The Apache-2.0 license grants users broad rights to use, modify, and redistribute the licensed code subject to its terms; it does not transfer copyright ownership. SimBizz and GridMD names and logos are not granted as trademarks by the code license. See [NOTICE](NOTICE).
+The software is licensed under the **Apache License, Version 2.0**. This is an open-source licence: recipients may use, modify, and redistribute the licensed software in accordance with its terms. The licence does not transfer SimBizz's copyright ownership or grant permission to use SimBizz or SimBizz GridMD as a trademark. See [LICENSE](LICENSE), [NOTICE](NOTICE), and [OWNERSHIP.md](OWNERSHIP.md).
 
-Contributions are subject to [CONTRIBUTING.md](CONTRIBUTING.md).
+To preserve single-owner control of the official upstream, SimBizz does not merge third-party code contributions unless the contributor has first signed a separate written copyright assignment in favour of SimBizz. Issue reports, suggestions, and discussions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
----
-
-**GridMD is a SimBizz project.**
+**SimBizz GridMD is the official SimBizz project.**

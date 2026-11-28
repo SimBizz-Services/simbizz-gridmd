@@ -1,4 +1,4 @@
-name: Deploy GridMD Studio to GitHub Pages
+name: Build and deploy SimBizz GridMD to GitHub Pages
 
 on:
   push:

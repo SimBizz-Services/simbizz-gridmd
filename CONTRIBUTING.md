@@ -1,14 +1,14 @@
-# Contributing to GridMD
+# Contributing to SimBizz GridMD
 
-Thank you for considering a contribution.
+SimBizz welcomes issue reports, bug descriptions, feature suggestions, and technical discussion.
 
-## Before making changes
+## Before proposing changes
 
-- Read `docs/SPECIFICATION.md` before changing parsing or formula behaviour.
+- Read `docs/SPECIFICATION.md` before suggesting changes to GridMD syntax or formula behaviour.
 - Keep the parser and formula engine independent of the browser UI.
-- Add tests for new syntax, functions and edge cases.
-- Preserve unknown metadata and directives whenever practical.
+- Include tests for proposed behaviour and edge cases.
 - Do not introduce formula evaluation through `eval()` or `Function()`.
+- Do not include code, documentation, or assets that you do not have the right to submit.
 
 ## Local checks
 
@@ -17,8 +17,12 @@ npm test
 npm run build
 ```
 
-## Contributions and licensing
+## SimBizz ownership and code contributions
 
-By submitting a contribution for inclusion, you agree that it is provided under the Apache License 2.0, subject to the terms of that license. Please do not submit code or assets that you do not have the right to contribute.
+The official SimBizz GridMD project is maintained and owned by SimBizz. SimBizz intends to retain sole copyright ownership of the code and other materials accepted into the official upstream repository.
 
-Copyright in existing SimBizz contributions remains with SimBizz. Contributions do not transfer ownership of the GridMD name or SimBizz trademarks.
+**Third-party code contributions are not accepted for merging unless the contributor has first signed a separate written copyright-assignment agreement in favour of SimBizz.** A pull request alone, a GitHub contribution, or the Apache-2.0 licence does not transfer copyright ownership to SimBizz.
+
+Until such an agreement is provided and accepted, please submit issue reports, suggestions, or discussion rather than code intended for inclusion. Contributors retain the rights in their own independent work and may use the Apache-2.0 rights granted by this project when working with the existing licensed code.
+
+This policy does not prevent anyone from using, modifying, or redistributing the released software under the Apache License, Version 2.0. It protects SimBizz's ownership of the official upstream contributions and its brand.

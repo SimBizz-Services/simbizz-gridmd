@@ -1,14 +1,14 @@
-# GridMD Language Specification
+# GridMD Format Specification
 
 **Version:** 0.1 (draft)  
-**Status:** Initial application implementation  
-**Maintainer:** SimBizz  
+**Status:** Initial format specification and reference implementation  
+**Maintainer and specification steward:** SimBizz  
 **File extension:** `.gridmd`  
 **Encoding:** UTF-8
 
 ## 1. Purpose
 
-GridMD is a human-readable, text-first spreadsheet document format. A GridMD workbook is a UTF-8 text file containing optional metadata, one or more named worksheets, Markdown-style tables, and spreadsheet formulas. A conforming implementation should be able to parse a workbook without requiring GridMD Studio.
+GridMD is a human-readable, text-first spreadsheet document format. A GridMD workbook is a UTF-8 text file containing optional metadata, one or more named worksheets, Markdown-style tables, and spreadsheet formulas. A conforming implementation should be able to parse a workbook without requiring the SimBizz GridMD application.
 
 This document defines the initial format. It does not claim compatibility with every Excel feature.
 
@@ -200,4 +200,4 @@ The `gridmd` version is the compatibility boundary. A minor-version implementati
 
 ---
 
-Copyright 2026 SimBizz. The GridMD software is distributed under the Apache License, Version 2.0. See the repository `LICENSE` file. The GridMD and SimBizz names and marks are not granted for trademark use by that license.
+Copyright 2026 SimBizz. The GridMD format specification and official reference implementation are maintained by SimBizz. The implementation is distributed under the Apache License, Version 2.0. See the repository `LICENSE` and `NOTICE` files. The SimBizz and SimBizz GridMD names and marks are not granted for trademark use by that licence.

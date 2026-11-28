@@ -1,10 +1,10 @@
-# GridMD Roadmap
+# SimBizz GridMD Roadmap
 
 ## 0.1 — Initial preview
 - [x] Text-first workbook format and draft specification
 - [x] Multiple worksheets
 - [x] Basic formula parser and evaluator
-- [x] Browser-based grid/source/split editor
+- [x] SimBizz GridMD browser-based grid/source/split editor
 - [x] Local GridMD open/save
 - [x] CSV import/export
 - [x] Automated parser and formula tests

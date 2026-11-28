@@ -1,4 +1,4 @@
-# GridMD Studio 0.1.0 — Build report
+# SimBizz GridMD 0.1.1 — Build report
 
 - Build command: `npm run build`
 - Test command: `npm test`

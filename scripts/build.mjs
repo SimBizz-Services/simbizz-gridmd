@@ -10,4 +10,4 @@ await mkdir(dist, { recursive: true });
 for (const entry of ["index.html", "favicon.svg", "src", "docs", "examples", "LICENSE", "NOTICE", "README.md", "CHANGELOG.md", ".nojekyll"]) {
   await cp(path.join(root, entry), path.join(dist, entry), { recursive: true });
 }
-console.log(`GridMD Studio build created at ${dist}`);
+console.log(`SimBizz GridMD build created at ${dist}`);

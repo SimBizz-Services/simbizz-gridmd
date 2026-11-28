@@ -1,4 +1,11 @@
-# Changelog
+# SimBizz GridMD Changelog
+
+## 0.1.1 — SimBizz branding and ownership policy
+
+- Renamed the application identity to SimBizz GridMD.
+- Updated the official repository references and project documentation.
+- Clarified SimBizz's copyright, trademark, and upstream contribution policy.
+- Retained the Apache License 2.0 for open-source use, modification, and redistribution.
 
 ## 0.1.0 — Initial preview
 
