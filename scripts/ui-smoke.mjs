@@ -30,12 +30,14 @@ try {
   await page.getByRole("button", { name: "Done" }).click();
   assert.equal(await page.locator("#help-dialog").evaluate(dialog => dialog.open), false, "Help dialog should close");
 
+  const csvDownloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: /CSV/ }).click();
-  const csvDownload = await page.waitForEvent("download");
+  const csvDownload = await csvDownloadPromise;
   assert.match(csvDownload.suggestedFilename(), /\.csv$/i, "CSV export should download a CSV");
 
+  const gridmdDownloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save .gridmd" }).click();
-  const gridmdDownload = await page.waitForEvent("download");
+  const gridmdDownload = await gridmdDownloadPromise;
   assert.match(gridmdDownload.suggestedFilename(), /\.gridmd$/i, "GridMD save should download a .gridmd file");
 
   await mkdir("artifacts", { recursive: true });
