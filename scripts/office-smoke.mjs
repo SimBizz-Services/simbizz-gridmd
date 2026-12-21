@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
-const page=await browser.newPage({viewport:{width:1440,height:900}});
+const context=await browser.newContext({viewport:{width:1440,height:900}});
+const page=await context.newPage();
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 const base='http://127.0.0.1:4173/';
 const switchApp=async label=>{await page.locator('#switcher-label').click();await page.locator('#nav').getByRole('button',{name:label,exact:true}).click();};
