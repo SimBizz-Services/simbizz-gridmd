@@ -364,3 +364,6 @@ $("#export-xlsx-button").addEventListener("click",()=>{try{downloadFile(fileName
 markHistory();
 renderAll();
 setView("grid");
+
+document.addEventListener("click",e=>{document.querySelectorAll("details[open]").forEach(d=>{if(!d.contains(e.target)||e.target.closest("button,a"))d.open=false;});});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll("details[open]").forEach(d=>{d.open=false;d.querySelector("summary")?.focus();});});

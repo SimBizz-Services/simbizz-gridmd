@@ -3,27 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#143b36">
+<meta name="theme-color" content="#f7f8fa">
 <title>SimBizz Office</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./src/office/workspace.css">
+<link rel="stylesheet" href="./src/office/shell.css">
 </head>
 <body>
 <header class="top">
-<a class="identity" href="./office.html"><span class="mark">S</span><span>SimBizz <strong>Office</strong></span></a>
-<span class="top-status" id="status" role="status">Local workspace</span>
-<div class="top-actions"><button id="open-file">Import file</button><button id="backup">Backup workspace</button><a href="./index.html">GridMD ↗</a></div>
-<input id="file" type="file" accept=".sboffice,.json,.gridmd,.csv" hidden>
+ <div class="brand-area">
+  <a class="identity" href="./office.html" aria-label="SimBizz Office home"><span class="mark">S</span><span>SimBizz <strong>Office</strong></span></a>
+  <details class="app-switcher" id="app-switcher">
+   <summary id="switcher-label" aria-label="Switch application"><span id="active-app">Workspace</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+   <nav id="nav" aria-label="Applications"></nav>
+  </details>
+ </div>
+ <span class="top-status" id="status" role="status">Local workspace</span>
+ <div class="top-actions">
+  <a id="new-window" class="window-link" href="./office.html" target="_blank" rel="noopener" title="Open this application in a separate browser window or tab">New window ↗</a>
+  <details class="command-menu workspace-menu"><summary>Workspace</summary><div class="menu-panel">
+   <button id="open-file">Import file</button><button id="backup">Backup workspace</button>
+   <a href="./index.html">GridMD ↗</a><a href="./docs/OFFICE-ROADMAP.md">Product roadmap</a><a href="https://infioffice.com" rel="noreferrer">About SimBizz</a>
+  </div></details>
+ </div>
+ <input id="file" type="file" accept=".sboffice,.json,.gridmd,.csv" hidden>
 </header>
-<div class="shell">
-<aside class="sidebar" aria-label="Office applications">
-<p class="section-label">Workspace</p>
-<nav id="nav"></nav>
-<div class="sidebar-foot"><a href="./docs/OFFICE-ROADMAP.md">Product roadmap</a><a href="https://infioffice.com" rel="noreferrer">About SimBizz</a><small>Local-first · v0.2.0</small></div>
-</aside>
-<main id="main" tabindex="-1"></main>
-</div>
+<div class="shell"><main id="main" tabindex="-1"></main></div>
 <div id="print-output"></div>
 <script type="module" src="./src/office/workspace.js"></script>
 <script type="module" src="./src/office/offline.js"></script>

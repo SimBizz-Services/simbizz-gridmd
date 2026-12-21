@@ -93,3 +93,20 @@ export function drawingStrokes(text) {
 export function events(doc) {
   return doc.pages.flatMap(p=>p.blocks.filter(b=>b.kind==='event').map(b=>{const [date,title,...details]=b.text.split(/\r?\n/);return {date,title:title||'Event',details:details.join('\n')};})).filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&!Number.isNaN(Date.parse(e.date))).sort((a,b)=>a.date.localeCompare(b.date));
 }
+
+// Merge distinct document changes across windows, rejecting divergent edits
+// to the same file. Callers retain their unsaved copy if a conflict occurs.
+export function mergeWorkspace(base,local,remote){
+  const index=arr=>new Map(arr.map(d=>[d.id,d]));
+  const b=index(base),l=index(local),r=index(remote),same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  const merged=[];
+  for(const id of new Set([...r.keys(),...l.keys(),...b.keys()])){
+    const before=b.get(id),mine=l.get(id),theirs=r.get(id);
+    const localChanged=!same(before,mine),remoteChanged=!same(before,theirs);
+    if(localChanged&&remoteChanged&&!same(mine,theirs))throw Error('The same file changed in another window');
+    const value=localChanged?mine:same(mine,theirs)?mine:theirs;
+    if(value)merged.push(value);
+  }
+  if(merged.length>500)throw Error('Workspace limit reached');
+  return merged;
+}

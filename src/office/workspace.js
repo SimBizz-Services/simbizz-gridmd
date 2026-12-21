@@ -1,5 +1,5 @@
 /* Copyright 2026 SimBizz. Licensed under Apache-2.0. */
-import { TYPES, BLOCKS, makeDocument, makePage, makeBlock, load, save, encode, decode, chartRows, validImage, encodeWorkspace, decodeWorkspace, csvRows, csvString } from './model.js';
+import { TYPES, BLOCKS, makeDocument, makePage, makeBlock, load, save, encode, decode, chartRows, validImage, encodeWorkspace, decodeWorkspace, csvRows, csvString, mergeWorkspace } from './model.js';
 import { exportDocx, exportPptx } from './exports.js';
 import { drawingView, formRun, responsesCSV, calendarView, pdfViewer } from './extras.js';
 import { parseGridMD, parseCSV, serializeGridMD, toCSV } from '../core/parser.js';
@@ -8,31 +8,39 @@ const $ = s=>document.querySelector(s);
 const main=$('#main'), nav=$('#nav'), status=$('#status');
 const icons={home:'⌂',document:'▤',grid:'▦',presentation:'▣',notebook:'▧',report:'▥',planner:'✓',form:'☷',whiteboard:'✎',calendar:'▦',pdf:'▱',spreadsheet:'▦'};
 const descriptions={document:'Letters, articles and structured documents',grid:'Workbooks, formulas and GridMD source',presentation:'Slide decks and presentation mode',notebook:'Organize notes into pages',report:'Combine narrative, data and visuals',planner:'Simple task lists and checklists',form:'Design forms and collect local responses',whiteboard:'Sketch and diagram ideas',calendar:'Plan dates and events',pdf:'Read PDFs and keep separate notes',spreadsheet:'Workbooks, formulas and GridMD source'};
+const colors={home:'#266d59',document:'#365ea9',spreadsheet:'#26764e',presentation:'#bd6537',notebook:'#7958a1',report:'#26787c',planner:'#b08229',form:'#356eab',whiteboard:'#a35a77',calendar:'#466d9a',pdf:'#b85656'};
 const history=[];let historyAt=-1;let undoButton,redoButton;let docs=[], storageOK=true, filter='home', current=null, pageIndex=0, preview=false, slideIndex=0;
 try{docs=load(localStorage)}catch(e){storageOK=false;status.textContent='Workspace unavailable — export before closing';}
+let baseline=structuredClone(docs);
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function button(text,fn,cls='',label){const b=el('button',cls,text);b.type='button';if(label)b.setAttribute('aria-label',label);b.addEventListener('click',fn);return b;}
 function field(value,label,change,opts={}){const f=el(opts.area?'textarea':'input',opts.cls);f.value=value;f.setAttribute('aria-label',label);if(opts.area)f.rows=opts.rows||3;f.maxLength=opts.max||100000;f.addEventListener('input',()=>change(f.value));return f;}
 function remember(doc){if(doc!==current)return;const snapshot=JSON.stringify(doc);if(history[historyAt]===snapshot)return;if(snapshot.length>1500000){history.length=0;historyAt=-1;return;}history.splice(historyAt+1);history.push(snapshot);if(history.length>25)history.shift();historyAt=history.length-1;updateHistory();}
 function updateHistory(){if(undoButton)undoButton.disabled=historyAt<=0;if(redoButton)redoButton.disabled=historyAt>=history.length-1;}
 function restoreHistory(delta){const target=historyAt+delta;if(target<0||target>=history.length)return;historyAt=target;const previous=current;current=JSON.parse(history[target]);docs[docs.indexOf(previous)]=current;pageIndex=Math.min(pageIndex,current.pages.length-1);persist();render();}
-function persist(doc){if(doc){remember(doc);doc.modified=Date.now();}if(!storageOK)return;try{save(localStorage,docs);status.textContent='Saved on this device'}catch{status.textContent='Local save failed — export your file';}}
-function go(type){filter=type;current=null;preview=false;render();}
-function openDoc(doc){if(doc.type==='spreadsheet'){location.href='./index.html?office='+encodeURIComponent(doc.id);return;}current=doc;filter=doc.type;pageIndex=0;preview=false;history.length=0;historyAt=-1;remember(doc);render();}
+function persist(doc){if(doc){remember(doc);doc.modified=Date.now();}if(!storageOK)return;try{const remote=load(localStorage);docs=mergeWorkspace(baseline,docs,remote);save(localStorage,docs);baseline=structuredClone(docs);status.textContent='Saved on this device';}catch(error){status.textContent='Save blocked — export your file before reloading';console.warn(error.message);}}
+function appURL(type,doc){const url=new URL('./office.html',location.href);if(type!=='home')url.searchParams.set('app',type);if(doc)url.searchParams.set('doc',doc.id);return url;}
+function setRoute(type,doc){const url=appURL(type,doc);if(url.href!==location.href)window.history.pushState(null,'',url);}
+function restoreRoute(){const q=new URLSearchParams(location.search),type=q.get('app');const doc=docs.find(x=>x.id===q.get('doc')&&x.type===type);if(doc&&doc.type!=='spreadsheet'){openDoc(doc,false);return;}go(Object.hasOwn(TYPES,type)?type:'home',false);}
+function menu(label,items,cls=''){const detail=el('details','command-menu '+cls);const summary=el('summary','',label);const panel=el('div','menu-panel');panel.append(...items);detail.append(summary,panel);panel.addEventListener('click',e=>{if(e.target.closest('button,a'))detail.open=false;});return detail;}
+document.addEventListener('click',e=>{document.querySelectorAll('details[open]').forEach(d=>{if(!d.contains(e.target))d.open=false;});});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('details[open]').forEach(d=>{d.open=false;d.querySelector('summary')?.focus();});}});
+function go(type,route=true){filter=type;current=null;preview=false;if(route)setRoute(type);render();}
+function openDoc(doc,route=true){if(doc.type==='spreadsheet'){location.href='./index.html?office='+encodeURIComponent(doc.id);return;}current=doc;filter=doc.type;pageIndex=0;preview=false;history.length=0;historyAt=-1;remember(doc);if(route)setRoute(doc.type,doc);render();}
 function create(type){if(docs.length>=500){alert('Workspace limit reached. Export files before deleting old copies.');return;}const doc=makeDocument(type);docs.push(doc);persist(doc);openDoc(doc);}
 function gridLink(cls,content){const a=el('a',cls,content);a.href='./index.html';return a;}
 function renderNav(){nav.replaceChildren();for(const [key,label] of [['home','Home'],...Object.entries(TYPES)]){
-  const b=key==='grid'?gridLink('',''):button('',()=>go(key),filter===key?'active':'');const icon=el('span','nav-icon',icons[key]);icon.setAttribute('aria-hidden','true');b.append(icon,el('span','',label));if(filter===key)b.setAttribute('aria-current','page');nav.append(b);
+  const b=button('',()=>{go(key);$('#app-switcher').open=false;},filter===key?'active':'');b.style.setProperty('--app-color',colors[key]);const icon=el('span','nav-icon',icons[key]);icon.setAttribute('aria-hidden','true');b.append(icon,el('span','',label));if(filter===key)b.setAttribute('aria-current','page');nav.append(b);
 }}
-function render(){renderNav();main.replaceChildren();if(current){preview?renderPreview():renderEditor()}else renderHome();}
+function render(){renderNav();$('#active-app').textContent=filter==='home'?'Workspace':TYPES[filter];$('#new-window').href=appURL(filter).href;document.title='SimBizz Office'+(filter==='home'?'':' · '+TYPES[filter]);document.documentElement.style.setProperty('--accent',colors[filter]);document.body.dataset.app=filter;main.replaceChildren();if(current){preview?renderPreview():renderEditor()}else renderHome();}
 function renderHome(){
  const head=el('div','page-head'), intro=el('div');intro.append(el('h1','',filter==='home'?'Your workspace':TYPES[filter]),el('p','',filter==='home'?'Create, organize and work locally.':descriptions[filter]));head.append(intro);
  if(filter!=='home')head.append(button('New '+({document:'document',presentation:'presentation',notebook:'notebook',report:'report',planner:'plan',form:'form',whiteboard:'board',calendar:'calendar',pdf:'PDF notes',spreadsheet:'workbook'}[filter]),()=>create(filter),'primary'));main.append(head);
- if(filter==='home'){const cards=el('div','cards');for(const key of ['document','spreadsheet','presentation','notebook','report','planner','form','whiteboard','calendar','pdf']){const c=key==='grid'?gridLink('card',''):button('',()=>create(key),'card');c.append(el('span','tile-icon',icons[key]),el('strong','',key==='grid'?'Spreadsheets':TYPES[key]),el('small','',descriptions[key]));cards.append(c)}main.append(cards);}
+ if(filter==='home'){const cards=el('div','cards');for(const key of ['document','spreadsheet','presentation','notebook','report','planner','form','whiteboard','calendar','pdf']){const c=button('',()=>go(key),'card');c.style.setProperty('--app-color',colors[key]);c.append(el('span','tile-icon',icons[key]),el('strong','',TYPES[key]),el('small','',descriptions[key]));cards.append(c)}main.append(cards);}
  const listHead=el('div','list-head'), files=el('div','files');listHead.append(el('h2','',filter==='home'?'Recent files':'Your files'),field('','Search files',v=>renderFiles(v),{max:200}));main.append(listHead,files);
  function renderFiles(q=''){files.replaceChildren();const matching=docs.filter(d=>(filter==='home'||d.type===filter)&&d.title.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>b.modified-a.modified);
  if(!matching.length){files.append(el('p','empty','No matching files. Create a new file to get started.'));return;}
- for(const d of matching){const row=el('div','file-row');const b=button('',()=>openDoc(d),'open');b.append(el('strong','',d.title||'Untitled'),el('small','',TYPES[d.type]+' · '+new Date(d.modified).toLocaleDateString()));row.append(el('span','tile-icon',icons[d.type]),b,button('Export',()=>download(d)),button('Delete',()=>{if(confirm('Delete this local file? Export a copy first if needed.')){docs=docs.filter(x=>x!==d);persist();renderFiles(q);}},'','Delete '+d.title));files.append(row)}}
+ for(const d of matching){const row=el('div','file-row');const b=button('',()=>openDoc(d),'open');b.append(el('strong','',d.title||'Untitled'),el('small','',TYPES[d.type]+' · '+new Date(d.modified).toLocaleDateString()));const icon=el('span','tile-icon',icons[d.type]);icon.style.setProperty('--app-color',colors[d.type]);row.append(icon,b,button('Export',()=>download(d)),button('Delete',()=>{if(confirm('Delete this local file? Export a copy first if needed.')){docs=docs.filter(x=>x!==d);persist();renderFiles(q);}},'','Delete '+d.title));files.append(row)}}
  renderFiles();
 }
 function downloadData(data,name,type='application/octet-stream'){const a=el('a');const url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
@@ -42,11 +50,17 @@ function move(arr,i,j){if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[
 function renderEditor(){
  const d=current,p=d.pages[pageIndex];const header=el('div','editor-top'), actions=el('div','editor-actions');
  header.append(field(d.title,'File title',v=>{d.title=v;persist(d)},{cls:'title-input',max:200}));
- actions.append(button('← Files',()=>go(d.type)),button('Export file',()=>download(d)),button(d.type==='presentation'?'Present':'Preview',()=>{preview=true;slideIndex=pageIndex;render()}),button('Print / PDF',()=>printDoc(d)));
- undoButton=button('Undo',()=>restoreHistory(-1));redoButton=button('Redo',()=>restoreHistory(1));actions.append(undoButton,redoButton);updateHistory();
- if(d.type==='form')actions.append(button('Responses CSV',()=>downloadData(responsesCSV(d),safeName(d)+'-responses.csv','text/csv')));
- actions.append(button('Export HTML',()=>exportHTML(d)));if(d.type==='presentation')actions.append(button('PPTX (text)',()=>downloadData(exportPptx(d),safeName(d)+'.pptx','application/vnd.openxmlformats-officedocument.presentationml.presentation')));else if(['document','report','notebook'].includes(d.type))actions.append(button('DOCX (text/tables)',()=>downloadData(exportDocx(d),safeName(d)+'.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document')));
+ const previewAction=()=>{preview=true;slideIndex=pageIndex;render()};
+ actions.append(button('← Files',()=>go(d.type)),button(d.type==='presentation'?'Present':'Preview',previewAction,'primary'));
  header.append(actions);main.append(header);
+ const fileItems=[button('Export file',()=>download(d)),button('Export HTML',()=>exportHTML(d)),button('Print / PDF',()=>printDoc(d))];
+ if(d.type==='form')fileItems.push(button('Responses CSV',()=>downloadData(responsesCSV(d),safeName(d)+'-responses.csv','text/csv')));
+ if(d.type==='presentation')fileItems.push(button('PPTX (text)',()=>downloadData(exportPptx(d),safeName(d)+'.pptx','application/vnd.openxmlformats-officedocument.presentationml.presentation')));
+ else if(['document','report','notebook'].includes(d.type))fileItems.push(button('DOCX (text/tables)',()=>downloadData(exportDocx(d),safeName(d)+'.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document')));
+ undoButton=button('Undo',()=>restoreHistory(-1));redoButton=button('Redo',()=>restoreHistory(1));updateHistory();
+ const bar=el('div','editor-menubar');bar.setAttribute('aria-label',TYPES[d.type]+' commands');main.append(bar);
+ const insertItems=()=>BLOCKS[d.type].map(k=>button('+ '+k,()=>{if(p.blocks.length>=200)return alert('Block limit reached');p.blocks.push(makeBlock(k));persist(d);render()}));
+ bar.append(menu('File',fileItems),menu('Edit',[undoButton,redoButton]),menu('Insert',insertItems()),menu('View',[button(d.type==='presentation'?'Presentation mode':'Reading view',previewAction)]));
  if(d.type==='pdf')main.append(pdfViewer());
  if(d.type==='calendar')main.append(calendarView(d));
  if(d.type==='form')main.append(button('Fill / preview form',()=>{preview=true;render()},'primary'));
@@ -58,9 +72,9 @@ function renderEditor(){
  const left=button('Move earlier',()=>{move(d.pages,pageIndex,pageIndex-1);pageIndex--;persist(d);render()});left.disabled=pageIndex===0;
  const right=button('Move later',()=>{move(d.pages,pageIndex,pageIndex+1);pageIndex++;persist(d);render()});right.disabled=pageIndex===d.pages.length-1;
  const del=button('Remove '+kind,()=>{if(confirm('Remove this '+kind+'?')){d.pages.splice(pageIndex,1);pageIndex=Math.max(0,pageIndex-1);persist(d);render()}});del.disabled=d.pages.length===1;
- pageActions.append(left,right,del);paper.append(pageActions);
+ bar.append(menu(kind[0].toUpperCase()+kind.slice(1),[left,right,del]));
  p.blocks.forEach((b,i)=>paper.append(editBlock(d,p,b,i)));
- const tools=el('div','tools');tools.append(el('span','muted','Insert:'));for(const k of BLOCKS[d.type])tools.append(button('+ '+k,()=>{if(p.blocks.length>=200)return alert('Block limit reached');p.blocks.push(makeBlock(k));persist(d);render()}));paper.append(tools);
+const insert=el('div','insert-inline');insert.append(menu('+ Add content',insertItems()));paper.append(insert);
  grid.append(pages,paper);main.append(grid);
 }
 function editBlock(d,p,b,i){
@@ -77,7 +91,7 @@ function editBlock(d,p,b,i){
  }
  const labels={text:'Text',heading:'Heading',list:'One list item per line',table:'Table (comma-separated rows)',chart:'Chart data (label,number per line)',diagram:'Diagram steps (one per line)',metric:'Metric label and value (two lines)',checklist:'Tasks (one per line)',quote:'Quotation',question:'Question (first line; choices on following lines)',event:'Date (YYYY-MM-DD), title, details (one per line)'};
  const label=labels[b.kind];const input=field(b.text,label,v=>{b.text=v;if(b.kind==='checklist')b.done=[];persist(d);refresh()},{area:true,rows:b.kind==='heading'?1:4});input.placeholder=label;wrap.append(input);
- if(['text','heading','quote'].includes(b.kind)){const bar=el('div','tools');const style=b.style||{weight:'normal',align:'left'};for(const [name,val] of [['Normal','normal'],['Bold','bold'],['Italic','italic']])bar.append(button(name,()=>{b.style={...style,weight:val};persist(d);render()}));for(const val of ['left','center','right'])bar.append(button('Align '+val,()=>{b.style={...style,align:val};persist(d);render()}));wrap.append(bar);input.style.fontWeight=style.weight==='bold'?'bold':'normal';input.style.fontStyle=style.weight==='italic'?'italic':'normal';input.style.textAlign=style.align;}
+ if(['text','heading','quote'].includes(b.kind)){const bar=el('div','tools');const style=b.style||{weight:'normal',align:'left'};for(const [name,val] of [['Normal','normal'],['Bold','bold'],['Italic','italic']])bar.append(button(name,()=>{b.style={...style,weight:val};persist(d);render()}));for(const val of ['left','center','right'])bar.append(button('Align '+val,()=>{b.style={...style,align:val};persist(d);render()}));const format=menu('Format block',[...bar.children]);wrap.append(format);input.style.fontWeight=style.weight==='bold'?'bold':'normal';input.style.fontStyle=style.weight==='italic'?'italic':'normal';input.style.textAlign=style.align;}
  if(['table','chart'].includes(b.kind)){const chooser=el('input');chooser.type='file';chooser.accept='.csv';chooser.setAttribute('aria-label','Import CSV into '+b.kind);chooser.onchange=async()=>{const f=chooser.files[0];if(!f||f.size>100000)return alert('Choose a CSV smaller than 100 KB.');try{const data=await f.text();csvRows(data);b.text=data;input.value=data;persist(d);refresh();}catch(e){alert(e.message)}};const select=el('select');select.setAttribute('aria-label','Insert workbook snapshot');const op=el('option','','Select saved workbook sheet…');op.value='';select.append(op);for(const book of docs.filter(x=>x.type==='spreadsheet')){try{const w=calculateWorkbook(parseGridMD(book.pages[0].blocks[0].text));w.sheets.forEach((sh,i)=>{const option=el('option','',book.title+' / '+sh.name);option.value=book.id+'|'+i;select.append(option);});}catch{}}select.onchange=()=>{if(!select.value)return;const [id,i]=select.value.split('|'),book=docs.find(x=>x.id===id);const w=calculateWorkbook(parseGridMD(book.pages[0].blocks[0].text));b.text=toCSV(w.sheets[Number(i)]).slice(0,100000);input.value=b.text;persist(d);refresh();};wrap.append(chooser,select);}
  if(!['text','heading'].includes(b.kind)){wrap.append(previewArea);refresh();}
  return wrap;
@@ -111,7 +125,8 @@ function exportHTML(d){const outer=el('main');outer.append(el('h1','',d.title),.
 function printDoc(d){const out=$('#print-output');out.replaceChildren(el('h1','',d.title),...d.pages.map(p=>pagePreview(d,p)));window.print();}
 $('#open-file').addEventListener('click',()=>$('#file').click());
 $('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>15000000)throw Error('File is too large');const text=await f.text();if(/\.(gridmd|csv)$/i.test(f.name)){const w=/\.csv$/i.test(f.name)?parseCSV(text,f.name):parseGridMD(text);if(w.diagnostics.some(x=>x.severity==='error'))throw Error('Invalid workbook');const doc=makeDocument('spreadsheet');doc.title=f.name.replace(/\.(gridmd|csv)$/i,'').slice(0,200);doc.pages[0].blocks[0].text=serializeGridMD(w);if(doc.pages[0].blocks[0].text.length>100000||docs.length>=500)throw Error('Workbook limit reached');docs.push(doc);persist(doc);go('spreadsheet');return;}const data=JSON.parse(text);if(data.format==='sboffice-workspace'){const imported=decodeWorkspace(text);if(docs.length+imported.length>500)throw Error('Workspace limit reached');if(!confirm('Import '+imported.length+' independent copies into your workspace?'))return;docs.push(...imported);persist();go('home');}else{if(docs.length>=500)throw Error('Workspace limit reached');const doc=decode(text);docs.push(doc);persist(doc);openDoc(doc);}}catch(err){alert('Could not import: '+err.message)}});
-render();
+restoreRoute();
+window.addEventListener('popstate',restoreRoute);
 
 $('#backup').onclick=()=>{try{downloadData(encodeWorkspace(docs),'SimBizz-Office-backup.sboffice','application/json');}catch(e){alert(e.message)}};
-window.addEventListener('storage',e=>{if(e.key==='simbizz.office.v1'){storageOK=false;status.textContent='Workspace changed in another tab — export changes and reload';}});
+window.addEventListener('storage',e=>{if(e.key!=='simbizz.office.v1')return;try{const remote=load(localStorage);const old=baseline.find(d=>d.id===current?.id),updated=remote.find(d=>d.id===current?.id);if(current&&JSON.stringify(old)!==JSON.stringify(updated)){storageOK=false;status.textContent='This file changed in another window — export your copy and reload';return;}docs=mergeWorkspace(baseline,docs,remote);baseline=structuredClone(remote);if(!current)render();}catch{storageOK=false;status.textContent='Workspace conflict — export your copy and reload';}});
