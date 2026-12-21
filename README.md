@@ -74,3 +74,6 @@ The software is licensed under the **Apache License, Version 2.0**. This is an o
 To preserve single-owner control of the official upstream, SimBizz does not merge third-party code contributions unless the contributor has first signed a separate written copyright assignment in favour of SimBizz. Issue reports, suggestions, and discussions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 **SimBizz GridMD is the official SimBizz project.**
+## SimBizz Office workspace (development preview)
+
+Open [Office workspace](office.html) to access the initial Documents, Presentations, Notebooks, Reports and Planner editors, and return to the existing GridMD spreadsheet editor. The suite is built with native browser APIs and no runtime packages. Files can be exported and imported as versioned `.sboffice` JSON; browser-local storage is not a backup. This is a foundation, not full Office 365 compatibility. See the [Office roadmap](docs/OFFICE-ROADMAP.md) for scope and next milestones.
