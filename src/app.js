@@ -1,6 +1,10 @@
 /* Copyright 2026 SimBizz. Licensed under the Apache License, Version 2.0. See LICENSE. */
 import { parseGridMD, parseCSV, serializeGridMD, parseCellValue, encodeScalar, toCSV, cellAddress, columnLabel } from "./core/parser.js";
 import { calculateWorkbook } from "./core/formula.js";
+import {load,save,makeDocument,validateDocument} from "./office/model.js";
+import {exportXlsx} from "./office/exports.js";
+let officeId=new URLSearchParams(location.search).get("office");
+let officeSnapshot=null;
 
 const EXAMPLE = `---
 gridmd: "0.1"
@@ -255,6 +259,7 @@ function downloadFile(name, content, type = "text/plain;charset=utf-8") {
 
 function newWorkbook() {
   if (!confirm("Start a new workbook? Download or save your current source first.")) return;
+  officeId=null; officeSnapshot=null;
   workbook = parseGridMD(`---\ngridmd: "0.1"\ntitle: "Untitled workbook"\n---\n\n@sheet "Sheet1"\n\n| Column 1 | Column 2 |\n|:---|---:|\n| | |\n`);
   workbook = calculateWorkbook(workbook);
   fileName = "untitled.gridmd";
@@ -265,6 +270,7 @@ function newWorkbook() {
 }
 
 function loadExample() {
+  officeId=null; officeSnapshot=null;
   workbook = calculateWorkbook(parseGridMD(EXAMPLE));
   fileName = "monthly-budget.gridmd";
   activeSheetIndex = 0;
@@ -283,6 +289,7 @@ async function openFile(file) {
     alert(`Could not open this workbook:\n${errors.map((item) => item.message).join("\n")}`);
     return;
   }
+  officeId=null; officeSnapshot=null;
   workbook = calculateWorkbook(parsed);
   fileName = isCSV ? file.name.replace(/\.csv$/i, ".gridmd") : file.name;
   activeSheetIndex = 0;
@@ -351,6 +358,9 @@ $("#close-help-button").addEventListener("click", () => elements.helpDialog.clos
 $("#done-help-button").addEventListener("click", () => elements.helpDialog.close());
 elements.source.addEventListener("input", () => { elements.sourceMessage.textContent = "Source changed. Select Apply source to update the workbook."; elements.sourceMessage.classList.remove("has-error"); setDirty("Source edited"); });
 
+if(officeId){try{const doc=load(localStorage).find(d=>d.id===officeId&&d.type==='spreadsheet');if(!doc)throw Error('Workbook not found');officeSnapshot=doc.pages[0].blocks[0].text;const parsed=parseGridMD(officeSnapshot);if(parsed.diagnostics.some(x=>x.severity==='error'))throw Error('Workbook has invalid source');workbook=calculateWorkbook(parsed);fileName=doc.title+'.gridmd';}catch(e){alert(e.message);officeId=null;officeSnapshot=null;}}
+$("#save-workspace").addEventListener("click",()=>{try{const docs=load(localStorage);let doc=docs.find(d=>d.id===officeId&&d.type==='spreadsheet');if(doc&&doc.pages[0].blocks[0].text!==officeSnapshot)throw Error('Workbook changed elsewhere. Download a copy and reopen it.');if(officeId&&!doc)throw Error('The workspace workbook no longer exists. Download a copy.');if(!doc){if(docs.length>=500)throw Error('Workspace limit reached');doc=makeDocument('spreadsheet');docs.push(doc);}doc.title=(workbook.metadata.title||fileName.replace(/\.gridmd$/i,'')).slice(0,200);doc.pages[0].blocks[0].text=snapshot();doc.modified=Date.now();validateDocument(doc);save(localStorage,docs);officeId=doc.id;officeSnapshot=doc.pages[0].blocks[0].text;elements.sourceMessage.textContent='Saved in SimBizz Office workspace.';setSaved();}catch(e){alert('Could not save to Office: '+e.message);}});
+$("#export-xlsx-button").addEventListener("click",()=>{try{downloadFile(fileName.replace(/\.gridmd$/i,'')+'.xlsx',exportXlsx(workbook),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');}catch(e){alert(e.message);}});
 markHistory();
 renderAll();
 setView("grid");

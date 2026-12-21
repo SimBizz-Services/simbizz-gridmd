@@ -1,3 +1,8 @@
+## v0.2.0 — SimBizz Office preview
+
+- Ten application families, shared portable file container, backup/import, undo/redo, offline assets, workbook snapshots and basic DOCX/PPTX/XLSX exports.
+- Existing GridMD format, routes, formulas and Apache-2.0 license retained. See docs/OFFICE-RELEASE.md for limitations.
+
 # SimBizz GridMD Changelog
 
 ## 0.1.1 — SimBizz branding and ownership policy

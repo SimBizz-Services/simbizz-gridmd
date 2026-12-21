@@ -9,7 +9,7 @@
 - Add dependencies only after a measured feature, size, security and licensing review. Lazy load larger capabilities when introduced.
 - Target interoperable documents, not promises of complete Microsoft 365 parity. Measure fidelity with fixture files before claiming support.
 
-## Phase 1 — foundation (this branch)
+## Phase 1 — foundation (historical v0.1.1 branch)
 
 - Shared local workspace for Documents, Presentations, Notebooks, Reports and Planner; link to existing GridMD spreadsheet editor.
 - Create, rename, reopen, search, export, import and delete native workspace files. Pages/sections/slides and reorderable content blocks.
@@ -20,6 +20,10 @@
 - Planner: task lists and completion tracking.
 - Versioned native JSON files (.sboffice) and browser storage. GridMD remains a separate file workflow.
 - No cross-device sync, rich inline formatting, undo in the new editors, Office-format import/export or exact pagination yet. Tables support simple comma-separated data, not quoted CSV. Editing checklist text resets completion markers. Local storage is quota-limited.
+
+## v0.2.0 published scope
+
+See [release scope](OFFICE-RELEASE.md) for implemented features and compatibility limits. Subsequent phases are future objectives, not claims about this release.
 
 ## Phase 2 — serious document editing
 

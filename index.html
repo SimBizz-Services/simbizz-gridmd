@@ -22,6 +22,7 @@
         <a class="button button-quiet" href="./office.html">Office workspace</a>
         <button class="button button-quiet" id="new-button" title="Create a new workbook">New</button>
         <button class="button button-quiet" id="open-button" title="Open a GridMD or CSV file">Open</button>
+        <button class="button button-quiet" id="save-workspace">Save to Office</button>
         <button class="button button-primary" id="save-button" title="Download the GridMD source file">Save .gridmd</button>
         <input id="file-input" type="file" accept=".gridmd,.md,.txt,.csv,text/plain,text/csv" hidden />
       </div>
@@ -54,6 +55,7 @@
           <button class="view-tab" data-view="split" role="tab" aria-selected="false">◫ Split</button>
         </div>
         <div class="toolbar-group toolbar-right">
+          <button class="tool-button" id="export-xlsx-button" title="Export workbook data as XLSX">XLSX</button>
           <button class="tool-button" id="export-csv-button" title="Export the active sheet as CSV">⇩ <span>CSV</span></button>
           <button class="tool-button" id="help-button" title="About SimBizz GridMD">? <span>Help</span></button>
         </div>
@@ -109,5 +111,6 @@
   </dialog>
 
   <script type="module" src="./src/app.js"></script>
+<script type="module" src="./src/office/offline.js"></script>
 </body>
 </html>

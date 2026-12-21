@@ -8,6 +8,7 @@ on:
       - ".github/workflows/ui-smoke.yml"
       - "index.html"
       - "office.html"
+      - "manifest.webmanifest"
       - "src/**"
       - "scripts/**"
       - "package.json"

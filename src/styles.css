@@ -139,3 +139,4 @@ h1 { margin: 0; font-size: clamp(21px, 2.5vw, 29px); letter-spacing: -1px; line-
   .view-tab { padding: 6px 8px; font-size: 10px; }
   .app-footer { flex-direction: column; gap: 7px; }
 }
+@media(max-width:760px){.top-actions{flex-wrap:wrap;max-width:100%}}
