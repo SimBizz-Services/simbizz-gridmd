@@ -13,18 +13,19 @@
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="#" aria-label="SimBizz GridMD home">
+      <a class="brand" href="./office.html" aria-label="SimBizz Office home">
         <span class="brand-mark">S</span>
         <span><strong>SimBizz</strong><small>GRIDMD</small></span>
       </a>
+      <details class="grid-app-switch"><summary>Spreadsheets <span aria-hidden="true">⌄</span></summary><div class="grid-menu-panel"><a href="./office.html">Workspace</a><a href="./office.html?app=document">Documents</a><a href="./office.html?app=spreadsheet">Spreadsheets</a><a href="./office.html?app=presentation">Presentations</a><a href="./office.html?app=notebook">Notebooks</a><a href="./office.html?app=report">Reports</a><a href="./office.html?app=planner">Planner</a><a href="./office.html?app=form">Forms</a><a href="./office.html?app=whiteboard">Whiteboard</a><a href="./office.html?app=calendar">Calendar</a><a href="./office.html?app=pdf">PDF Studio</a></div></details>
       <div class="document-title"><span class="status-dot"></span><span id="document-name">Untitled workbook</span><span class="saved-state" id="saved-state">Local workspace</span></div>
       <div class="top-actions">
         <a class="button button-quiet" href="./office.html">Office workspace</a>
-        <button class="button button-quiet" id="new-button" title="Create a new workbook">New</button>
+        <details class="grid-app-switch grid-file-menu"><summary>File <span aria-hidden="true">⌄</span></summary><div class="grid-menu-panel"><button class="button button-quiet" id="new-button" title="Create a new workbook">New</button>
         <button class="button button-quiet" id="open-button" title="Open a GridMD or CSV file">Open</button>
-        <button class="button button-quiet" id="save-workspace">Save to Office</button>
+        
         <button class="button button-primary" id="save-button" title="Download the GridMD source file">Save .gridmd</button>
-        <input id="file-input" type="file" accept=".gridmd,.md,.txt,.csv,text/plain,text/csv" hidden />
+        </div></details><button class="button button-primary" id="save-workspace">Save to Office</button><input id="file-input" type="file" accept=".gridmd,.md,.txt,.csv,text/plain,text/csv" hidden />
       </div>
     </header>
 
@@ -54,10 +55,10 @@
           <button class="view-tab" data-view="source" role="tab" aria-selected="false">⌘ Source</button>
           <button class="view-tab" data-view="split" role="tab" aria-selected="false">◫ Split</button>
         </div>
-        <div class="toolbar-group toolbar-right">
+        <div class="toolbar-group toolbar-right"><details class="grid-app-switch grid-file-menu"><summary>Export <span aria-hidden="true">⌄</span></summary><div class="grid-menu-panel">
           <button class="tool-button" id="export-xlsx-button" title="Export workbook data as XLSX">XLSX</button>
           <button class="tool-button" id="export-csv-button" title="Export the active sheet as CSV">⇩ <span>CSV</span></button>
-          <button class="tool-button" id="help-button" title="About SimBizz GridMD">? <span>Help</span></button>
+          </div></details><button class="tool-button" id="help-button" title="About SimBizz GridMD">? <span>Help</span></button>
         </div>
       </section>
 

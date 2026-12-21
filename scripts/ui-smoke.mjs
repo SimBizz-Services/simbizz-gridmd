@@ -54,11 +54,13 @@ try {
   await page.getByRole("button", { name: "Done" }).click();
   assert.equal(await page.locator("#help-dialog").evaluate(dialog => dialog.open), false, "Help dialog should close");
 
+  await page.locator('.toolbar-right details summary').click();
   const csvDownloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: /CSV/ }).click();
   const csvDownload = await csvDownloadPromise;
   assert.match(csvDownload.suggestedFilename(), /\.csv$/i, "CSV export should download a CSV");
 
+  await page.locator('.top-actions details summary').click();
   const gridmdDownloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save .gridmd" }).click();
   const gridmdDownload = await gridmdDownloadPromise;

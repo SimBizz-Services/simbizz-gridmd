@@ -85,3 +85,9 @@ Open [SimBizz Office](https://simbizz-services.github.io/simbizz-gridmd/office.h
 - **Interoperability:** limited DOCX text/tables, PPTX text slides and XLSX calculated-value export; native files preserve source data. HTML export and browser print retain more visual detail. No Office-format import or lossless OOXML round-trip yet.
 
 Important: browser storage is quota-limited, device-local and can be cleared. Export individual files and full workspace backups. Do not edit the same workspace simultaneously in multiple tabs. This is a usable lightweight web-suite preview, not Microsoft 365 parity; native installers and shared cloud editing are future work. See the [release scope](docs/OFFICE-RELEASE.md) and [Office roadmap](docs/OFFICE-ROADMAP.md).
+
+### Application windows
+
+Use the app selector to open a focused application workspace, or **New window** to open a separate browser tab/window. The browser decides whether a new context is a tab or window. Files are shared on the same browser profile; independent file edits merge, but simultaneous changes to the same file are blocked when detected (export your copy and reload). This is not a real-time coauthoring system.
+
+[Java desktop evaluation](docs/JAVA-DESKTOP.md) outlines a possible JavaFX desktop edition without removing the web version.

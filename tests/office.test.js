@@ -47,3 +47,13 @@ test('Open XML files have ZIP signatures, escaped text and expected parts',()=>{
  const p=exportPptx(makeDocument('presentation'));assert.match(decodeBytes(p),/ppt\/slides\/slide1.xml/);
  const w=exportXlsx(calculateWorkbook(parseGridMD('@sheet "Sheet1"\n\n| A | B |\n| --- | --- |\n| 2 | =A2*3 |\n')));assert.match(decodeBytes(w),/<c r="B2"><v>6<\/v><\/c>/);assert.doesNotMatch(decodeBytes(w),/<f>/);
 });
+import {mergeWorkspace} from '../src/office/model.js';
+test('workspace merges edits to different documents without overwrites',()=>{
+ const a=makeDocument('document'),b=makeDocument('report');
+ const baseline=[a,b],local=structuredClone(baseline),remote=structuredClone(baseline);
+ local[0].title='Window one';remote[1].title='Window two';
+ const merged=mergeWorkspace(baseline,local,remote);
+ assert.equal(merged.find(d=>d.id===a.id).title,'Window one');
+ assert.equal(merged.find(d=>d.id===b.id).title,'Window two');
+ remote[0].title='Conflict';assert.throws(()=>mergeWorkspace(baseline,local,remote),/same file/);
+});

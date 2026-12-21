@@ -1,3 +1,9 @@
+## Workspace interface refresh
+
+- Spacious application-specific views, app selector, app-specific menus and optional new browser windows/tabs.
+- Safer distinct-document window storage merging; same-file conflicts detected.
+- Java desktop evaluation documented, no runtime migration yet.
+
 ## v0.2.0 — SimBizz Office preview
 
 - Ten application families, shared portable file container, backup/import, undo/redo, offline assets, workbook snapshots and basic DOCX/PPTX/XLSX exports.
