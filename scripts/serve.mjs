@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist");
 const port = Number(process.env.PORT ?? 4173);
-const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".md": "text/markdown; charset=utf-8", ".gridmd": "text/plain; charset=utf-8" };
+const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".md": "text/markdown; charset=utf-8", ".gridmd": "text/plain; charset=utf-8", ".webmanifest":"application/manifest+json" };
 if (!existsSync(root)) {
   console.error("Build output not found. Run `npm run build` first.");
   process.exit(1);
@@ -14,7 +14,7 @@ if (!existsSync(root)) {
 createServer((request, response) => {
   const pathname = decodeURIComponent(new URL(request.url ?? "/", "http://localhost").pathname);
   const safePath = path.normalize(path.join(root, pathname));
-  if (!safePath.startsWith(root)) { response.writeHead(403); response.end("Forbidden"); return; }
+  if (safePath !== root && !safePath.startsWith(root + path.sep)) { response.writeHead(403); response.end("Forbidden"); return; }
   let target = safePath;
   if (existsSync(target) && statSync(target).isDirectory()) target = path.join(target, "index.html");
   if (!existsSync(target)) { response.writeHead(404); response.end("Not Found"); return; }

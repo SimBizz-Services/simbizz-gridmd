@@ -1,0 +1,10 @@
+{
+  "name":"SimBizz Office",
+  "short_name":"Office",
+  "start_url":"./office.html",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#f4f6f3",
+  "theme_color":"#143b36",
+  "icons":[{"src":"./favicon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}

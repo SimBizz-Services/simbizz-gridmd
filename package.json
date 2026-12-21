@@ -1,9 +1,9 @@
 {
   "name": "simbizz-gridmd",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": false,
   "type": "module",
-  "description": "SimBizz's human-readable spreadsheet format and local-first spreadsheet editor.",
+  "description": "SimBizz Office: lightweight local-first productivity suite with GridMD.",
   "license": "Apache-2.0",
   "author": "SimBizz",
   "scripts": {

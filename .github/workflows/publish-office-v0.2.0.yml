@@ -1,0 +1,29 @@
+name: Publish SimBizz Office v0.2.0 preview
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-office-v0.2.0.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test && npm run build
+      - name: Package static suite
+        run: cd dist && zip -qr ../SimBizz-Office-v0.2.0-web.zip .
+      - name: Publish preview if not already released
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v0.2.0 >/dev/null 2>&1; then
+            echo "Release already exists"
+          else
+            gh release create v0.2.0 SimBizz-Office-v0.2.0-web.zip --target "${{ github.sha }}" --title "SimBizz Office v0.2.0 Preview" --prerelease --notes-file docs/OFFICE-RELEASE.md
+          fi
